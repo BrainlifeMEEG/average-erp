@@ -1,8 +1,8 @@
 {
 
-    "fname": "/path/to/sub-01_task-example_epo.fif",
-    "stimulus_names": "LEA_D_2,REA_D_2",
-    "condition": "Ext-Dir",
-    "average-all": false,
+    "epo": "/path/to/sub-01_task-example_epo.fif",
+    "stimulus_names": "A/x,A/y;B/x,B/y",
+    "condition": "A;B",
+    "average_all": false,
     "peaks": "0.170,0.300"
 }

@@ -14,7 +14,7 @@ Inputs:
       conditions to average, separated by semicolons if there's more than
       one group (used when average_all is false). Conditions within a
       group are pooled into a single Evoked; each group produces its own
-      Evoked. E.g. "face/famous,face/unfamiliar;scrambled/famous,scrambled/unfamiliar"
+      Evoked. E.g. "A/x,A/y;B/x,B/y"
       produces two Evokeds. A value with no semicolon is a single group,
       identical to the app's previous single-condition behavior.
     - condition: Name(s) for each group, matching stimulus_names 1:1,

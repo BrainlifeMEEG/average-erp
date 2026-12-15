@@ -16,12 +16,12 @@
 
 > **Average MEG/EEG epochs into one or more condition ERPs (Evoked objects).**
 
-Uses `Epochs.average()` either on all epochs or, for each `;`-separated group of conditions in `stimulus_names`, on `Epochs[conditions].average()`, to produce one Evoked per group, all saved together in `ave.fif` with `mne.write_evokeds`. A joint plot (`Evoked.plot_joint()`) is drawn for each group and an HTML QC report is generated; `product.json` records the averaging and embeds low-resolution thumbnails of the plots. Use it after epoching to get ERPs/ERFs per condition. It needs epoched MEG/EEG data (`-epo.fif`).
+Uses `Epochs.average()` either on all epochs or, for each `;`-separated group of conditions in `stimulus_names`, on `Epochs[conditions].average()`, to produce one Evoked per group, all saved together in `ave.fif` with `mne.write_evokeds`. A joint plot (`Evoked.plot_joint()`) is drawn for each group and an HTML QC report is generated; `product.json` records the averaging and embeds screen-resolution copies of the plots. Use it after epoching to get ERPs/ERFs per condition. It needs epoched MEG/EEG data (`-epo.fif`).
 
 | | |
 |---|---|
 | **Inputs** | `neuro/meeg/mne/epochs` |
-| **Outputs** | `neuro/meeg/mne/evoked` · `generic/image/png` · `report/html` |
+| **Outputs** | `neuro/meeg/mne/evoked` · `report/html` |
 | **Container** | `brainlifemeeg/mne:1.12.1` |
 | **Resources** | 1 CPU · 8 GB memory · 0.5 h walltime |
 | **Run it** | [doi.org/10.25663/brainlife.app.949](https://doi.org/10.25663/brainlife.app.949) |
@@ -37,7 +37,7 @@ Uses `Epochs.average()` either on all epochs or, for each `;`-separated group of
 | Output | Datatype | Description |
 |---|---|---|
 | `out_dir` | `neuro/meeg/mne/evoked` | One or more Evoked objects, one per condition group (`ave.fif`). |
-| `out_figs` | `generic/image/png` | Joint ERP plots per condition group (`evoked*.png`). |
+| `out_figs` | — | Joint ERP plots per condition group (`evoked*.png`); not archived, shown in `product.json`. |
 | `out_report` | `report/html` | HTML QC report with the evoked traces and joint plots (`report.html`). |
 
 <details>
@@ -58,7 +58,7 @@ Uses `Epochs.average()` either on all epochs or, for each `;`-separated group of
 
 ### On brainlife.io
 
-Open the App at [doi.org/10.25663/brainlife.app.949](https://doi.org/10.25663/brainlife.app.949), choose the epoched data (`neuro/meeg/mne/epochs`) from your project as the `epo` input, set the parameters and press **Execute**. The results are saved to your project as `neuro/meeg/mne/evoked` (`out_dir`), `generic/image/png` (`out_figs`) and `report/html` (`out_report`).
+Open the App at [doi.org/10.25663/brainlife.app.949](https://doi.org/10.25663/brainlife.app.949), choose the epoched data (`neuro/meeg/mne/epochs`) from your project as the `epo` input, set the parameters and press **Execute**. The results are saved to your project as `neuro/meeg/mne/evoked` (`out_dir`) and `report/html` (`out_report`); the joint plots (`out_figs`) are shown on the process page.
 
 ### Locally
 
@@ -115,8 +115,7 @@ python main.py
 - Generates an interactive QC report with `mne.Report.add_evokeds()`.
 - If `stimulus_names` and `condition` do not contain the same number of `;`-separated entries, the
   App writes an error to `product.json` and stops.
-- Figure thumbnails embedded in `product.json` are saved at a lower resolution than the
-  full-resolution files in `out_figs/`, to stay under the 1MB `product.json` size cap.
+- Figures embedded in `product.json` are screen-resolution copies (at most 900 px wide, shrunk further if needed to keep `product.json` under its 1 MB limit) of the full-resolution files in `out_figs/`.
 
 ## Versions on brainlife.io
 

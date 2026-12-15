@@ -41,6 +41,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'brainlife_utils'))
 
 # Standard imports
 import mne
+import matplotlib.pyplot as plt
 
 # Import shared utilities
 from brainlife_utils import (
@@ -50,7 +51,6 @@ from brainlife_utils import (
     create_product_json,
     add_info_to_product,
     add_image_to_product,
-    save_figure_with_base64,
     require_config_keys
 )
 
@@ -119,11 +119,9 @@ report.add_evokeds(
 # plot_joint() returns a single Figure only when the data has one channel
 # type; with multiple types (mag+grad+eeg here) it returns a list, one
 # figure per type -- normalize to a list either way, per condition.
-# report.add_figure() is called here (while the figure is still fully
-# live) *before* save_figure_with_base64 below, which closes it once
-# saved -- reusing a closed Figure for report embedding isn't safe to
-# assume, so the ordering here is deliberate, not incidental.
-fig_base64 = {}
+# report.add_figure() is called here while the figure is still fully live,
+# before it is saved and closed below.
+figure_paths = {}    # label shown on brainlife.io -> full-resolution PNG
 for evo in evo_list:
     fig = evo.plot_joint(times=peaks)
     report.add_figure(fig, title=f'Evoked response for condition {evo.comment}')
@@ -136,13 +134,9 @@ for evo in evo_list:
         else:
             fname, label = f'evoked_{evo.comment}_{i}.png', f'Evoked response: {evo.comment} ({i})'
         fp = os.path.join('out_figs', fname)
-        # dpi_base64=80 was still too high -- confirmed for real: 2
-        # conditions x 3 channel-type figures each (mag/grad/eeg) pushed
-        # product.json to 1.16MB, over the 1MB cap, even downsized from
-        # dpi_file=150. 30 matches what ICA-fit needed for the same
-        # "several images embedded" shape (proven safe there: 6 images,
-        # 461KB total) -- comfortable margin here too.
-        fig_base64[label] = save_figure_with_base64(f, fp, dpi_file=150, dpi_base64=30)
+        f.savefig(fp, dpi=150, bbox_inches='tight')
+        plt.close(f)
+        figure_paths[label] = fp
 
 report.save(os.path.join('out_report', 'report.html'), overwrite=True, verbose=False)
 
@@ -159,9 +153,6 @@ add_info_to_product(
     f'Averaged {len(evo_list)} evoked response(s): {labels}',
     'success'
 )
-# Low-dpi thumbnails, not a raw re-read of the full-res out_figs/ files --
-# several conditions' figures embedded at full resolution risks the same
-# 1MB product.json cap noise-covariance hit (see that app's own fix).
-for name, b64 in fig_base64.items():
-    add_image_to_product(product_items, name, base64_data=b64)
+for name, fp in figure_paths.items():
+    add_image_to_product(product_items, name, filepath=fp)
 create_product_json(product_items)

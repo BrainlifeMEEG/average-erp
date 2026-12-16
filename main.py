@@ -138,7 +138,7 @@ for evo in evo_list:
         plt.close(f)
         figure_paths[label] = fp
 
-report.save(os.path.join('out_report', 'report.html'), overwrite=True, verbose=False)
+report.save(os.path.join('out_report', 'report.html'), overwrite=True, verbose=False, open_browser=False)
 
 # == SAVE FILE ==
 # mne.write_evokeds (not Evoked.save(), which has no multi-evoked support)
